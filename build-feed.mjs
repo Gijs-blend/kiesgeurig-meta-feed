@@ -23,9 +23,14 @@ const ENTITIES = {
 };
 
 function stripHtml(html) {
-  return String(html || '')
-    .replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, ' ')
-    .replace(/<[^>]+>|</g, '') // ook een losse '<', zodat er nooit een (halve) tag overblijft
+  let tekst = String(html || '').replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, ' ');
+  let vorige;
+  do { // herhalen tot er niets meer verandert, zodat er geen tag overblijft
+    vorige = tekst;
+    tekst = tekst.replace(/<[^>]+>/g, '');
+  } while (tekst !== vorige);
+  return tekst
+    .replace(/</g, '') // een losse '<' zonder einde
     // in één keer omzetten, zodat '&amp;quot;' niet dubbel wordt gedecodeerd
     .replace(/&#39;|&[a-z]+;/gi, e => ENTITIES[e] ?? ' ')
     .replace(/\s+/g, ' ').trim();
