@@ -18,13 +18,16 @@ async function fetchPage(page) {
   throw new Error(`products.json pagina ${page} faalt`);
 }
 
+const ENTITIES = {
+  '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&rsquo;': "'", '&lsquo;': "'", '&euro;': 'EUR'
+};
+
 function stripHtml(html) {
   return String(html || '')
     .replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, ' ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
-    .replace(/&#39;|&rsquo;|&lsquo;/g, "'").replace(/&euro;/g, 'EUR')
-    .replace(/&[a-z]+;/gi, ' ')
+    .replace(/<[^>]+>|</g, '') // ook een losse '<', zodat er nooit een (halve) tag overblijft
+    // in één keer omzetten, zodat '&amp;quot;' niet dubbel wordt gedecodeerd
+    .replace(/&#39;|&[a-z]+;/gi, e => ENTITIES[e] ?? ' ')
     .replace(/\s+/g, ' ').trim();
 }
 
